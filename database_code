@@ -1,0 +1,92 @@
+CREATE DATABASE beauty_parlour;
+USE beauty_parlour;
+
+-- Table: users
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
+    security_question_id INT NOT NULL,
+    security_answer VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table: security_questions
+CREATE TABLE security_questions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    question VARCHAR(255) NOT NULL
+);
+
+-- Table: categories
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+);
+
+-- Table: services
+CREATE TABLE services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    service_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(10, 2) NOT NULL,
+    duration INT NOT NULL, -- Duration in minutes
+    category_id INT NOT NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+
+-- Table: appointments
+CREATE TABLE appointments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_email VARCHAR(255) NOT NULL,
+    service_id INT NOT NULL,
+    appointment_date DATE NOT NULL,
+    appointment_time TIME NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    payment_method ENUM('upi', 'debit_card', 'credit_card') NOT NULL,
+    payment_details VARCHAR(255) NOT NULL,
+    status ENUM('pending', 'confirmed', 'completed') NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_email) REFERENCES users(email),
+    FOREIGN KEY (service_id) REFERENCES services(id)
+);
+
+-- Table: payments
+CREATE TABLE payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    payment_method ENUM('upi', 'debit_card', 'credit_card') NOT NULL,
+    payment_details VARCHAR(255) NOT NULL,
+    payment_status ENUM('pending', 'success', 'failed') NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (appointment_id) REFERENCES appointments(id)
+);                                                                                                                                      -- Insert security questions
+INSERT INTO security_questions (question) VALUES
+('What is your mother\'s maiden name?'),
+('What is the name of your first pet?'),
+('What city were you born in?');
+
+-- Insert categories
+INSERT INTO categories (name) VALUES
+('Hair'),
+('Nails'),
+('Skin Care');
+
+-- Insert services
+INSERT INTO services (service_name, description, price, duration, category_id) VALUES
+('Haircut', 'Basic haircut for men and women', 20.00, 30, 1),
+('Manicure', 'Basic manicure with nail polish', 15.00, 45, 2),
+('Facial', 'Deep cleansing facial', 50.00, 60, 3);
+
+-- Insert a user
+INSERT INTO users (email, password, role, security_question_id, security_answer) VALUES
+('user@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user', 1, 'answer1'), -- Password: password
+('admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 2, 'answer2'); -- Password: password
+
+-- Insert an appointment
+INSERT INTO appointments (user_email, service_id, appointment_date, appointment_time, price, payment_method, payment_details, status) VALUES
+('user@example.com', 1, '2023-10-15', '10:00:00', 20.00, 'upi', 'upi@example.com', 'confirmed');
+
+-- Insert a payment
+INSERT INTO payments (appointment_id, payment_method, payment_details, payment_status) VALUES
+(1, 'upi', 'upi@example.com', 'success');
